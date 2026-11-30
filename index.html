@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<!-- Indica al navegador que el documento usa HTML5. -->
+<html lang="es">
+<!-- Inicia el documento y establece español como idioma principal. -->
+<head>
+  <!-- Contiene metadatos y estilos que no se muestran directamente. -->
+  <meta charset="UTF-8">
+  <!-- Permite utilizar letras con acentos y caracteres especiales. -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- Hace que el diseño se ajuste al ancho del celular o computadora. -->
+  <title>Dulce Control - Registro de pedidos</title>
+  <!-- Define el texto que aparece en la pestaña del navegador. -->
+  <style>
+    /* Comienza la hoja de estilos CSS. */
+    :root {
+      /* Guarda colores reutilizables para toda la página. */
+      --rosa: #f4c6d7;
+      /* Rosa pastel principal. */
+      --rosa-oscura: #b96f8d;
+      /* Rosa usado en botones y detalles destacados. */
+      --crema: #fffaf4;
+      /* Tono claro utilizado como fondo cálido. */
+      --lavanda: #ddd3ee;
+      /* Tono lavanda utilizado en decoraciones y totales. */
+      --verde: #cfe4d5;
+      /* Tono verde usado para decoraciones y confirmaciones. */
+      --texto: #56434b;
+      /* Color general para textos. */
+      --blanco: #ffffff;
+      /* Blanco reutilizable para fondos. */
+    }
+
+    * {
+      /* Selecciona todos los elementos para aplicar la misma regla de tamaño. */
+      box-sizing: border-box;
+      /* Hace que el ancho incluya bordes y relleno. */
+    }
+
+    body {
+      /* Estiliza el fondo visible completo de la página. */
+      margin: 0;
+      /* Elimina el margen exterior predeterminado del navegador. */
+      min-height: 100vh;
+      /* Obliga al cuerpo a ocupar al menos toda la altura de la pantalla. */
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+      /* Cambia el tipo de letra. */
+      color: var(--texto);
+      /* Aplica el color principal al texto. */
+      background:
+        /* Permite combinar varios colores y círculos decorativos. */
+        radial-gradient(circle at 12% 18%, rgba(244, 198, 215, 0.65) 0 70px, transparent 71px),
+        /* Crea un círculo rosa en la parte superior izquierda. */
+        radial-gradient(circle at 88% 10%, rgba(221, 211, 238, 0.75) 0 95px, transparent 96px),
+        /* Crea un círculo lavanda en la parte superior derecha. */
+        linear-gradient(135deg, #fffaf4 0%, #fff4f7 100%);
+        /* Agrega un fondo cremoso con degradado diagonal. */
+    }
+
+    .decoracion {
+      /* Estilo compartido por los círculos decorativos. */
+      position: fixed;
+      /* Mantiene la decoración en la misma posición al desplazarse. */
+      z-index: -1;
+      /* Coloca las decoraciones detrás del contenido. */
+      border-radius: 50%;
+      /* Convierte cada elemento rectangular en un círculo. */
+      opacity: 0.65;
+      /* Reduce ligeramente la intensidad del color. */
+    }
+
+    .decoracion.uno {
+      /* Personaliza la decoración verde grande. */
+      width: 180px;
+      height: 180px;
+      right: -70px;
+      bottom: 40px;
+      background: var(--verde);
+    }
+
+    .decoracion.dos {
+      /* Personaliza la decoración lavanda pequeña. */
+      width: 110px;
+      height: 110px;
+      left: 5%;
+      bottom: -35px;
+      background: var(--lavanda);
+    }
+
+    .contenedor {
+      /* Limita el ancho del contenido central. */
+      width: min(1050px, calc(100% - 32px));
+      /* Ocupa 1050 píxeles como máximo y deja márgenes en pantallas pequeñas. */
+      margin: 32px auto;
+      /* Separa el contenido arriba y lo centra horizontalmente. */
+    }
+
+    header {
+      /* Alinea el encabezado y su título. */
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .pastel {
+      /* Convierte el contenedor del emoji en una tarjeta decorativa. */
+      display: inline-grid;
+      /* Permite centrar el emoji dentro de la tarjeta. */
+      place-items: center;
+      width: 74px;
+      height: 74px;
+      margin-bottom: 8px;
+      border-radius: 22px;
+      background: var(--rosa);
+      font-size: 42px;
+      box-shadow: 0 8px 20px rgba(185, 111, 141, 0.18);
+      transform: rotate(-3deg);
+    }
+
+    h1 {
+      /* Estiliza el nombre principal de la aplicación. */
+      margin: 4px 0;
+      color: #8f536d;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(30px, 5vw, 44px);
+    }
+
+    header p {
+      margin: 6px 0 0;
+      color: #806974;
+    }
+
+    .principal {
+      /* Organiza el formulario y el área de notas en columnas. */
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 280px;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .tarjeta {
+      /* Define el diseño compartido de las tarjetas blancas. */
+      border: 1px solid rgba(185, 111, 141, 0.12);
+      border-radius: 24px;
+      background: rgba(255, 255, 255, 0.92);
+      box-shadow: 0 14px 35px rgba(121, 89, 103, 0.11);
+    }
+
+    .formulario {
+      /* Agrega espacio interior al formulario. */
+      padding: 28px;
+    }
+
+    .campo {
+      /* Separa cada grupo de datos del siguiente. */
+      margin-bottom: 20px;
+    }
+
+    label,
+    legend {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 700;
+      color: #755260;
+    }
+
+    input[type="text"],
+    input[type="date"] {
+      /* Estiliza los campos de texto y fecha de la misma manera. */
+      width: 100%;
+      min-height: 48px;
+      border: 2px solid #eadde3;
+      border-radius: 12px;
+      padding: 10px 13px;
+      color: var(--texto);
+      background: #fffdfd;
+      font: inherit;
+      outline: none;
+    }
+
+    input:focus {
+      /* Cambia el campo seleccionado para indicar dónde se escribe. */
+      border-color: var(--rosa-oscura);
+      box-shadow: 0 0 0 4px rgba(244, 198, 215, 0.35);
+    }
+
+    fieldset {
+      /* Elimina el borde predeterminado del grupo de productos. */
+      border: 0;
+      padding: 0;
+      margin: 0;
+    }
+
+    .productos {
+      /* Coloca las opciones de productos en una cuadrícula. */
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .producto {
+      /* Agrupa la selección del producto con su lista de ingredientes. */
+      display: block;
+      border: 2px solid #eee4e8;
+      border-radius: 14px;
+      padding: 10px 12px;
+      background: #fffafa;
+      transition: 0.2s ease;
+    }
+
+    .producto-nombre {
+      /* Muestra la casilla y el nombre del producto. */
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .desglose {
+      /* Presenta debajo del producto sus ingredientes seleccionables. */
+      border-top: 1px solid #eadde3;
+      margin-top: 10px;
+      padding-top: 10px;
+      color: #806974;
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .lista-ingredientes-producto {
+      /* Organiza en filas compactas los ingredientes de cada producto. */
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .ingrediente-opcion {
+      /* Permite marcar cada ingrediente de forma individual. */
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin: 0;
+      font-weight: 400;
+      cursor: pointer;
+    }
+
+    .ingrediente-opcion input {
+      /* Aplica el color pastel a las casillas de ingredientes. */
+      accent-color: #9c84b3;
+    }
+
+    .costo-producto {
+      /* Muestra el costo calculado desde los ingredientes seleccionados. */
+      display: block;
+      margin-top: 8px;
+      color: #755a88;
+      font-weight: 700;
+    }
+
+    .producto:hover {
+      /* Eleva la opción ligeramente al pasar el cursor. */
+      transform: translateY(-2px);
+      border-color: var(--rosa);
+    }
+
+    .producto.seleccionado {
+      /* Destaca visualmente el producto que el usuario marcó. */
+      border-color: #d9a4b9;
+      background: #fff2f7;
+    }
+
+    .producto-nombre input {
+      accent-color: var(--rosa-oscura);
+    }
+
+    .producto span {
+      display: block;
+    }
+
+    .precio {
+      margin-top: 3px;
+      color: #9a6a7e;
+      font-size: 13px;
+    }
+
+    .total-box {
+      /* Presenta el costo final en una sección destacada. */
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 20px 0;
+      border-radius: 16px;
+      padding: 16px 18px;
+      background: var(--lavanda);
+    }
+
+    .total-box strong {
+      font-size: 24px;
+      color: #755a88;
+    }
+
+    .boton {
+      /* Personaliza el botón para guardar el pedido. */
+      width: 100%;
+      min-height: 50px;
+      border: 0;
+      border-radius: 14px;
+      color: #fff;
+      background: var(--rosa-oscura);
+      font: 700 16px inherit;
+      cursor: pointer;
+      box-shadow: 0 8px 18px rgba(185, 111, 141, 0.24);
+    }
+
+    .boton:hover {
+      /* Oscurece ligeramente el botón al pasar el cursor. */
+      background: #a95d7b;
+    }
+
+    aside {
+      padding: 20px;
+      background: rgba(255, 250, 244, 0.96);
+    }
+
+    aside h2 {
+      margin: 0 0 14px;
+      color: #8f536d;
+      font-size: 20px;
+    }
+
+    .nota {
+      margin-bottom: 12px;
+      border-left: 4px solid var(--rosa);
+      border-radius: 8px;
+      padding: 10px 12px;
+      background: #fff;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .nota strong {
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .pedidos {
+      /* Separa la tabla de pedidos del bloque principal anterior. */
+      margin-top: 20px;
+      overflow: hidden;
+    }
+
+    .pedidos h2 {
+      margin: 0;
+      padding: 18px 22px 12px;
+      color: #8f536d;
+    }
+
+    .tabla-wrap {
+      /* Permite desplazamiento horizontal si la tabla excede el ancho. */
+      overflow-x: auto;
+    }
+
+    table {
+      /* Une los datos en una tabla de ancho completo. */
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th,
+    td {
+      padding: 13px 22px;
+      border-top: 1px solid #f0e6ea;
+      text-align: left;
+    }
+
+    th {
+      color: #806974;
+      background: #fff8fa;
+      font-size: 13px;
+    }
+
+    .vacio {
+      color: #9b8991;
+      text-align: center;
+    }
+
+    .mensaje {
+      /* Oculta el aviso hasta que se guarde un pedido. */
+      display: none;
+      margin: 14px 0 0;
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+      background: var(--verde);
+    }
+
+    @media (max-width: 760px) {
+      /* Aplica cambios cuando el ancho sea menor a 760 píxeles. */
+      .principal {
+        /* Cambia el diseño de dos columnas a una sola. */
+        grid-template-columns: 1fr;
+      }
+
+      aside {
+        order: -1;
+      }
+
+      .productos {
+        /* Muestra una opción de producto por fila en celulares. */
+        grid-template-columns: 1fr;
+      }
+
+      .lista-ingredientes-producto {
+        /* Mantiene ingredientes en una sola columna en pantallas pequeñas. */
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Capa decorativa uno; no contiene información principal. -->
+  <div class="decoracion uno"></div>
+  <!-- Capa decorativa dos; completa el diseño pastel. -->
+  <div class="decoracion dos"></div>
+
+  <main class="contenedor">
+    <!-- Contenedor principal que agrupa toda la aplicación. -->
+    <header>
+      <!-- Encabezado centrado con el logotipo y nombre. -->
+      <div class="pastel" aria-hidden="true">🧁</div>
+      <!-- Emoji decorativo oculto a lectores de pantalla. -->
+      <h1>Dulce Control</h1>
+      <!-- Nombre visible de la aplicación. -->
+      <p>Organiza tus pedidos y prepara cada detalle con cariño.</p>
+      <!-- Mensaje breve que describe la función del sistema. -->
+    </header>
+
+    <div class="principal">
+      <!-- Divide el formulario y las notas en columnas. -->
+      <section class="tarjeta formulario" aria-label="Formulario de pedidos">
+        <!-- Sección accesible que contiene el registro de pedidos. -->
+        <form id="pedido-form">
+          <!-- Formulario identificado para procesarlo desde JavaScript. -->
+          <div class="campo">
+            <label for="cliente">Cliente</label>
+            <!-- Texto visible asociado con el campo Cliente. -->
+            <input id="cliente" name="cliente" type="text" placeholder="Ej. María Pérez" required>
+            <!-- Guarda el nombre, muestra un ejemplo y exige que se complete. -->
+          </div>
+
+          <div class="campo">
+            <label for="fecha">Fecha de entrega</label>
+            <!-- Texto visible asociado con el campo Fecha. -->
+            <input id="fecha" name="fecha" type="date" required>
+            <!-- Permite elegir una fecha y exige que se complete. -->
+          </div>
+
+          <fieldset class="campo">
+            <legend>Productos: selecciona los ingredientes para ajustar el presupuesto</legend>
+            <!-- Título semántico del grupo de selección de productos. -->
+            <div class="productos">
+              <!-- Contenedor con cuadrícula para las opciones. -->
+              <article class="producto">
+                <!-- Tarjeta del producto Pastel pequeño. -->
+                <label class="producto-nombre">
+                  <input type="checkbox" name="producto" value="Pastel pequeño">
+                  <!-- Casilla para incluir este producto en el pedido. -->
+                  Pastel pequeño
+                </label>
+                <div class="desglose" data-desglose-de="Pastel pequeño"></div>
+                <!-- JavaScript generará aquí las opciones de ingredientes y su costo. -->
+              </article>
+              <article class="producto">
+                <!-- Tarjeta del producto Pastel mediano. -->
+                <label class="producto-nombre">
+                  <input type="checkbox" name="producto" value="Pastel mediano">
+                  <!-- Casilla para incluir este producto en el pedido. -->
+                  Pastel mediano
+                </label>
+                <div class="desglose" data-desglose-de="Pastel mediano"></div>
+              </article>
+              <article class="producto">
+                <!-- Tarjeta del producto Caja de cupcakes. -->
+                <label class="producto-nombre">
+                  <input type="checkbox" name="producto" value="Caja de cupcakes">
+                  <!-- Casilla para incluir este producto en el pedido. -->
+                  Caja de cupcakes
+                </label>
+                <div class="desglose" data-desglose-de="Caja de cupcakes"></div>
+              </article>
+              <article class="producto">
+                <!-- Tarjeta del producto Galletas decoradas. -->
+                <label class="producto-nombre">
+                  <input type="checkbox" name="producto" value="Galletas decoradas">
+                  <!-- Casilla para incluir este producto en el pedido. -->
+                  Galletas decoradas
+                </label>
+                <div class="desglose" data-desglose-de="Galletas decoradas"></div>
+              </article>
+            </div>
+          </fieldset>
+
+          <div class="total-box" aria-live="polite">
+            <!-- Región que anuncia cambios del total a tecnologías de asistencia. -->
+            <span>Costo total</span>
+            <!-- Etiqueta descriptiva del importe calculado. -->
+            <strong id="total">$0.00</strong>
+            <!-- Importe actualizado automáticamente por JavaScript. -->
+          </div>
+
+          <button class="boton" type="submit">Guardar pedido</button>
+          <!-- Envía el formulario para registrar el pedido. -->
+          <div class="mensaje" id="mensaje" role="status">Pedido guardado correctamente</div>
+          <!-- Mensaje temporal de confirmación que está oculto inicialmente. -->
+        </form>
+      </section>
+
+      <aside class="tarjeta">
+        <!-- Panel lateral con instrucciones sobre los campos. -->
+        <h2>Notas útiles</h2>
+        <div class="nota">
+          <strong>Cliente</strong>
+          <!-- Explica el propósito del dato Cliente. -->
+          Sirve para registrar quién solicitó el pedido.
+        </div>
+        <div class="nota">
+          <strong>Fecha de entrega</strong>
+          <!-- Explica el propósito del dato Fecha de entrega. -->
+          Ayuda a organizar fechas y priorizar la producción.
+        </div>
+        <div class="nota">
+          <strong>Productos</strong>
+          <!-- Explica el propósito de la selección de productos. -->
+          Permite elegir lo solicitado y consultar sus ingredientes.
+        </div>
+        <div class="nota">
+          <strong>Costo total</strong>
+          <!-- Explica cómo se obtiene el costo final. -->
+          Suma los costos de los ingredientes marcados en cada producto elegido.
+        </div>
+      </aside>
+    </div>
+
+    <section class="tarjeta pedidos">
+      <!-- Tabla final donde se muestran los pedidos registrados. -->
+      <h2>Pedidos registrados</h2>
+      <div class="tabla-wrap">
+        <!-- Contenedor que mejora la visualización en pantallas pequeñas. -->
+        <table>
+          <!-- Tabla HTML para presentar los datos de cada pedido. -->
+          <thead>
+            <!-- Encabezado de la tabla. -->
+            <tr>
+              <!-- Fila que define los nombres de las columnas. -->
+              <th>Cliente</th>
+              <!-- Columna del nombre del cliente. -->
+              <th>Entrega</th>
+              <!-- Columna de la fecha de entrega. -->
+              <th>Productos</th>
+              <!-- Columna con los productos seleccionados. -->
+              <th>Costo</th>
+              <!-- Columna con el importe total del pedido. -->
+            </tr>
+          </thead>
+          <tbody id="lista-pedidos">
+            <!-- Cuerpo dinámico rellenado por JavaScript. -->
+            <tr><td class="vacio" colspan="4">Aún no hay pedidos registrados.</td></tr>
+            <!-- Mensaje temporal que ocupa las cuatro columnas. -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // Comienza el código JavaScript que procesa el formulario.
+    const form = document.getElementById("pedido-form");
+    // Obtiene el formulario para escuchar cuando se envíe.
+    const checks = [...document.querySelectorAll('input[name="producto"]')];
+    // Crea una lista con todas las casillas de productos.
+    const totalElemento = document.getElementById("total");
+    // Obtiene el elemento donde se mostrará el costo total.
+    const tabla = document.getElementById("lista-pedidos");
+    // Obtiene el cuerpo de la tabla donde aparecerán los pedidos.
+    const mensaje = document.getElementById("mensaje");
+    // Obtiene el aviso que confirma un registro exitoso.
+    const ingredientesPorProducto = {
+      // Define el desglose y costo de ingredientes para cada producto.
+      "Pastel pequeño": [
+        { nombre: "Harina", costo: 0.75 },
+        { nombre: "Azúcar", costo: 0.50 },
+        { nombre: "Huevos", costo: 1.00 },
+        { nombre: "Mantequilla", costo: 1.00 },
+        { nombre: "Leche", costo: 0.50 },
+        { nombre: "Vainilla", costo: 0.25 }
+      ],
+      "Pastel mediano": [
+        { nombre: "Harina", costo: 0.90 },
+        { nombre: "Azúcar", costo: 0.70 },
+        { nombre: "Huevos", costo: 1.30 },
+        { nombre: "Mantequilla", costo: 1.30 },
+        { nombre: "Leche", costo: 0.60 },
+        { nombre: "Chocolate", costo: 1.50 },
+        { nombre: "Crema", costo: 0.90 }
+      ],
+      "Caja de cupcakes": [
+        { nombre: "Harina", costo: 0.70 },
+        { nombre: "Azúcar", costo: 0.50 },
+        { nombre: "Huevos", costo: 1.00 },
+        { nombre: "Mantequilla", costo: 1.00 },
+        { nombre: "Crema", costo: 0.80 },
+        { nombre: "Vainilla", costo: 0.25 }
+      ],
+      "Galletas decoradas": [
+        { nombre: "Harina", costo: 0.60 },
+        { nombre: "Azúcar", costo: 0.40 },
+        { nombre: "Mantequilla", costo: 0.80 },
+        { nombre: "Vainilla", costo: 0.20 },
+        { nombre: "Azúcar glass", costo: 0.50 },
+        { nombre: "Decoraciones", costo: 0.75 }
+      ]
+    };
+    // Los costos están en MXN y cada desglose completo queda debajo de $10.
+    let pedidos = JSON.parse(localStorage.getItem("dulceControlPedidos")) || [];
+    // Recupera pedidos guardados; si no existen, usa una lista vacía.
+
+    function formatearPrecio(valor) {
+      // Convierte un número en dinero con formato mexicano.
+      return new Intl.NumberFormat("es-MX", {
+        // Selecciona formato de moneda de México.
+        style: "currency",
+        // Indica que el resultado tendrá símbolo de moneda.
+        currency: "MXN"
+        // Define pesos mexicanos como moneda.
+      }).format(valor);
+      // Aplica el formato al valor recibido.
+    }
+
+    function costoProducto(check) {
+      // Calcula el costo a partir de los ingredientes marcados en ese producto.
+      const ingredientesSeleccionados = check.closest(".producto")
+        .querySelectorAll('input[name="ingrediente"]:checked');
+      return [...ingredientesSeleccionados].reduce(
+        (suma, ingrediente) => suma + Number(ingrediente.dataset.costo),
+        0
+      );
+    }
+
+    function actualizarDesglosesProductos() {
+      // Genera las casillas de ingredientes debajo de cada producto.
+      checks.forEach((check) => {
+        const desglose = check.closest(".producto").querySelector(".desglose");
+        // Encuentra el área donde se mostrará el desglose de ingredientes.
+        const ingredientesProducto = ingredientesPorProducto[check.value];
+        // Obtiene el listado correspondiente al producto actual.
+        const opciones = ingredientesProducto.map((ingrediente, indice) => {
+          // Construye una casilla con el nombre y costo del ingrediente.
+          const id = `ingrediente-${checks.indexOf(check)}-${indice}`;
+          return `
+            <label class="ingrediente-opcion" for="${id}">
+              <input id="${id}" type="checkbox" name="ingrediente" value="${ingrediente.nombre}" data-costo="${ingrediente.costo}" checked>
+              <span>${ingrediente.nombre} (${formatearPrecio(ingrediente.costo)})</span>
+            </label>
+          `;
+        });
+        desglose.innerHTML = `
+          <div class="lista-ingredientes-producto">${opciones.join("")}</div>
+          <strong class="costo-producto">Costo de ingredientes: ${formatearPrecio(costoProducto(check))}</strong>
+        `;
+        // Inserta la lista seleccionable y el costo calculado desde sus ingredientes.
+      });
+    }
+
+    function actualizarTotal() {
+      // Actualiza el presupuesto según productos e ingredientes seleccionados.
+      let total = 0;
+      checks.forEach((check) => {
+        const tarjeta = check.closest(".producto");
+        tarjeta.classList.toggle("seleccionado", check.checked);
+        const costo = costoProducto(check);
+        tarjeta.querySelector(".costo-producto").textContent =
+          `Costo de ingredientes: ${formatearPrecio(costo)}`;
+        if (check.checked) total += costo;
+      });
+      totalElemento.textContent = formatearPrecio(total);
+    }
+
+    function formatoFecha(fecha) {
+      // Convierte una fecha yyyy-mm-dd al formato día/mes/año.
+      const [anio, mes, dia] = fecha.split("-");
+      // Separa el año, mes y día usando el símbolo menos.
+      return `${dia}/${mes}/${anio}`;
+      // Devuelve la fecha para mostrarla en la tabla.
+    }
+
+    function mostrarPedidos() {
+      // Actualiza visualmente todos los pedidos registrados.
+      if (pedidos.length === 0) {
+        // Comprueba si todavía no existe ningún pedido.
+        tabla.innerHTML = '<tr><td class="vacio" colspan="4">Aún no hay pedidos registrados.</td></tr>';
+        // Muestra el mensaje de tabla vacía.
+        return;
+        // Finaliza la función porque no hay filas que crear.
+      }
+
+      tabla.innerHTML = pedidos.map((pedido) => `
+        <tr>
+          <td>${pedido.cliente}</td>
+          <td>${formatoFecha(pedido.fecha)}</td>
+          <td>${pedido.productos.join(", ")}</td>
+          <td>${formatearPrecio(pedido.total)}</td>
+        </tr>
+      `).join("");
+      // Une todas las filas para asignarlas al cuerpo de la tabla.
+    }
+
+    document.querySelector(".productos").addEventListener("change", (evento) => {
+      // Recalcula el presupuesto al cambiar un producto o uno de sus ingredientes.
+      if (evento.target.matches('input[name="producto"], input[name="ingrediente"]')) {
+        actualizarTotal();
+      }
+    });
+
+    form.addEventListener("submit", (evento) => {
+      // Ejecuta esta función al pulsar Guardar pedido.
+      evento.preventDefault();
+      // Evita que el navegador recargue la página al enviar.
+
+      const seleccionados = checks.filter((check) => check.checked);
+      // Guarda solamente los productos actualmente seleccionados.
+      if (seleccionados.length === 0) {
+        // Comprueba que exista al menos un producto.
+        alert("Selecciona al menos un producto.");
+        // Muestra una advertencia si la selección está vacía.
+        return;
+        // Detiene el guardado hasta que elija un producto.
+      }
+
+      const cliente = document.getElementById("cliente").value.trim();
+      // Lee el nombre y elimina espacios sobrantes al inicio o final.
+      const fecha = document.getElementById("fecha").value;
+      // Lee la fecha elegida por el usuario.
+      const total = seleccionados.reduce((suma, check) => suma + costoProducto(check), 0);
+      // Suma los costos calculados por los ingredientes de cada producto seleccionado.
+
+      pedidos.push({
+        // Agrega un nuevo objeto pedido al arreglo existente.
+        cliente,
+        // Guarda el nombre del cliente.
+        fecha,
+        // Guarda la fecha de entrega.
+        productos: seleccionados.map((check) => check.value),
+        // Convierte los productos seleccionados en una lista de nombres.
+        total
+        // Guarda el costo calculado.
+      });
+
+      localStorage.setItem("dulceControlPedidos", JSON.stringify(pedidos));
+      // Guarda permanentemente el arreglo en el almacenamiento del navegador.
+      mostrarPedidos();
+      // Refresca la tabla para incluir el nuevo pedido.
+      form.reset();
+      // Borra los campos y desmarca los productos después de guardar.
+      actualizarTotal();
+      // Restablece visualmente el costo total a cero.
+
+      mensaje.style.display = "block";
+      // Hace visible el mensaje de confirmación.
+      setTimeout(() => {
+        // Espera un tiempo antes de quitar el mensaje.
+        mensaje.style.display = "none";
+        // Vuelve a ocultar el aviso de confirmación.
+      }, 2500);
+      // Espera 2500 milisegundos, es decir, 2.5 segundos.
+    });
+
+    actualizarDesglosesProductos();
+    // Genera los desgloses iniciales debajo de todos los productos.
+    actualizarTotal();
+    // Calcula los totales iniciales después de crear las casillas de ingredientes.
+    mostrarPedidos();
+    // Ejecuta la carga inicial de pedidos guardados.
+  </script>
+  <!-- Finaliza el bloque de programación JavaScript. -->
+</body>
+<!-- Finaliza el cuerpo visible del documento. -->
+</html>
+<!-- Finaliza el documento HTML. -->
