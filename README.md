@@ -1,4 +1,4 @@
-# proyectofinalbasesdelaprogramaci-n-dannielguevara
+# proyectofinalbasesdelaprogramacionylainnovación-dannielguevara
 # Dulce Control 🧁
 
 Aplicación web para la gestión administrativa, control de pedidos y presupuestación dinámica de ingredientes en emprendimientos de repostería artesanal.
